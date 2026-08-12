@@ -142,7 +142,11 @@ export default function NotesView({
   const handleSave = async () => {
     if (!activeNote) return;
     setIsSaving(true);
-    const updated = { ...activeNote, title: editTitle, content: editContent, updated_at: new Date().toISOString() };
+    // Look up the latest rowIndex from the fetched notes list — activeNote may still be
+    // the client-side object from quick-add, which has no rowIndex yet. Saving with a
+    // missing rowIndex appends a duplicate row instead of updating the existing one.
+    const existing = notes.find(n => n.note_id === activeNote.note_id);
+    const updated = { ...activeNote, rowIndex: existing?.rowIndex ?? activeNote.rowIndex, title: editTitle, content: editContent, updated_at: new Date().toISOString() };
     try {
       await onSaveNote(updated);
       setActiveNote(updated);
@@ -231,7 +235,8 @@ export default function NotesView({
                   </button>
                   <button onClick={async () => {
                     if (window.confirm('Xóa ghi chú này?')) {
-                      await onDeleteNote(activeNote!);
+                      const existing = notes.find(n => n.note_id === activeNote!.note_id) || activeNote!;
+                      await onDeleteNote(existing);
                       setActiveNote(null);
                       setMobileShowEditor(false);
                     }

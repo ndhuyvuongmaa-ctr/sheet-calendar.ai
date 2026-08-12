@@ -536,7 +536,7 @@ export default function App() {
           if (user?.email) {
             try {
               await sendGmailReminder(token, user.email, taskCopy, 'Quá Hạn Chót (Overdue)');
-              await appendSyncLog(token, task.task_id, {
+              await appendSyncLog(token, spreadsheetId, {
                 timestamp: new Date().toLocaleString(),
                 task_id: task.task_id,
                 source: 'App',
@@ -558,7 +558,7 @@ export default function App() {
             taskCopy.last_sync = new Date().toISOString();
             updated = true;
 
-            await appendSyncLog(token, task.task_id, {
+            await appendSyncLog(token, spreadsheetId, {
               timestamp: new Date().toLocaleString(),
               task_id: task.task_id,
               source: 'App',
@@ -895,8 +895,11 @@ export default function App() {
                 if (!token || !spreadsheetId) return;
                 try {
                   await saveTask(token, spreadsheetId, newTask);
-                  setTasks(prev => [newTask, ...prev]);
-                  
+                  // Refetch so the new task carries its sheet rowIndex —
+                  // without it, the next edit/delete/sync would append a duplicate row.
+                  const fetchedTasks = await fetchTasks(token, spreadsheetId);
+                  setTasks(fetchedTasks);
+
                   const logMsg: SyncLog = {
                     timestamp: new Date().toLocaleString(),
                     task_id: newTask.task_id,
