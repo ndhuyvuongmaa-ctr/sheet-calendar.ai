@@ -1,0 +1,6 @@
+{
+  "name": "Personal Productivity OS",
+  "description": "Hệ điều hành năng suất cá nhân đồng bộ hóa thời gian thực giữa Google Sheets, Google Calendar và Gmail để nhắc nhở deadline và quản lý công việc hiệu quả.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
